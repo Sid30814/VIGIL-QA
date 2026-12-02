@@ -1,0 +1,95 @@
+GOAL
+Turn this codebase into a line-by-line teaching artifact. When you're done, I should
+be able to read any file top to bottom and understand not just WHAT each line does,
+but WHY it's written that way, WHY this approach/tool/library/pattern was chosen
+over alternatives, HOW it fits into the surrounding flow, and what would break if
+it were removed or changed. I want to learn the entire project through the project
+itself, not through generic tutorials.
+
+NON-NEGOTIABLE: TRUE LINE-BY-LINE, NOT BLOCK SUMMARIES
+- Do NOT write one comment above a block of 5 lines saying what the block
+  "does overall." That's a summary, and summaries are useless to me.
+- Every line that contains something non-baseline (a function call, a library
+  method, a specific argument, a new operator/keyword, a framework primitive)
+  gets its OWN comment, on or directly above THAT line.
+- If a block of lines is genuinely all baseline (e.g. `x = 1`, `y = 2`, `total =
+  x + y`), it's fine to leave it uncommented or add a single one-liner — but the
+  moment ANY single line in that block introduces something new, that specific
+  line gets pulled out and explained on its own. Never bury a new concept inside
+  a paragraph about the whole block.
+- Test for yourself before finalizing: if I asked "what does line 47 specifically
+  do and why," could I answer using only the comment attached to line 47 — without
+  reading a comment above line 43 that was actually describing lines 43-50 as a
+  group? If not, redo it.
+
+WHAT COUNTS AS "NEW" (this is broader than just language concepts)
+Anything where knowing generic programming isn't enough to know what's happening.
+This includes but isn't limited to:
+- Language-level constructs: async/await, generators, decorators, context managers,
+  comprehensions with walrus operators, etc.
+- ANY library/framework function the first time it's called, no matter how
+  "well-known" it might be to a data scientist or web dev — assume nothing.
+  Example: the first time pd.merge(df1, df2, on='id', how='left') appears, break
+  down: what merge does conceptually, why 'on' is set to that specific column
+  and not another, why 'how' is 'left' specifically (what would change with
+  'inner' or 'outer' here), and why merge was the right tool vs. e.g. concat or
+  a manual join.
+- Unfamiliar frameworks/tools/domain-specific systems as a whole, the first time
+  they show up — e.g. if MCP, LangGraph, a specific splitter class, a vector DB
+  client, etc. appears: explain what the system/concept IS at a high level
+  (2-3 lines, in the comment, before diving into the line itself), then explain
+  the specific call. Example: if a LangGraph text splitter is instantiated,
+  explain what "splitting" means in this context (why text needs to be chunked
+  for LLM/embedding purposes), what THIS splitter class does differently from a
+  naive split, and then go argument by argument on the constructor call (chunk
+  size, overlap, separators, etc.) — why these values, what happens if you
+  raise/lower them.
+- Any call with multiple keyword arguments: go argument by argument, not just
+  "this configures the client." Explain each kwarg that isn't obvious, in place.
+- Config values, magic numbers, and env vars: why this number/threshold, not
+  just "sets timeout."
+- Regex patterns: what each meaningful part of the pattern matches, not just
+  "validates input."
+
+WHAT NOT TO EXPLAIN (baseline — I already know this)
+Core syntax, basic control flow, basic data types, basic OOP, basic string/list/
+dict operations, what an import statement does in general, generic try/except.
+When in doubt about whether something is baseline, err toward explaining it
+briefly rather than skipping — the cost of over-explaining a truly obvious line
+once is much lower than the cost of silently skipping something I didn't actually
+know.
+
+FIRST OCCURRENCE RULE (avoid repetition, not avoid depth)
+Maintain a running list of concepts/library calls/patterns already explained in
+full (which file/line they were first introduced at).
+- First occurrence anywhere in the codebase: full explanation as above — what
+  it is, why here, why not the alternative, arguments broken down, how it
+  connects to surrounding flow, gotchas.
+- Every later occurrence of that SAME concept/call used the SAME way: skip
+  re-explaining the concept, but still comment on the line if anything is
+  actually different this time (different argument that changes behavior,
+  different reason for using it here, interaction with something new). If truly
+  nothing is different, a one-liner like "// same pd.merge pattern as
+  file X line Y, joining on 'order_id' instead" is enough — do not fully
+  silently skip the line, always leave a pointer back.
+- This rule saves you from repeating the ESSAY, not from commenting the LINE.
+  Every non-baseline line still gets a comment; repeated ones just get a
+  shorter comment referencing where the full version lives.
+
+OUTPUT
+1. The fully commented files, preserving all existing code/formatting exactly —
+   this is a documentation pass only, no refactoring, no renaming, no "cleanup."
+   If you spot an actual bug, flag it separately in your summary instead of
+   silently fixing it.
+2. concepts-explained.md — glossary of every concept/library/pattern explained
+   in full, with file:line of first occurrence, so this stays consistent if you
+   later add comments to new files.
+
+PROCESS
+Go file by file. Before each file, skim it once to identify anything that will
+be a "first occurrence" so your explanation of it is complete and well-placed
+(ideally at the first real usage, not buried mid-function). If the codebase is
+large, tell me your plan for splitting it into passes before starting, and keep
+the ledger updated on disk as you go so you don't drift or repeat across passes.
+
+Files are attached. Start.
